@@ -1,0 +1,57 @@
+name: Build Windows and Android artifacts
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    name: Windows x64 executable
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.24.x'
+          cache-dependency-path: host/go.mod
+      - name: Test and build
+        shell: pwsh
+        run: |
+          Push-Location host
+          go test ./...
+          New-Item -ItemType Directory -Force ../dist | Out-Null
+          go build -trimpath -ldflags="-s -w" -o ../dist/AssistLinkHost.exe .
+          Pop-Location
+      - uses: actions/upload-artifact@v4
+        with:
+          name: assistlink-windows-x64
+          path: dist/AssistLinkHost.exe
+          retention-days: 14
+
+  android:
+    name: Android debug APK
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Build APK
+        run: gradle -p android :app:assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: assistlink-android-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 14
