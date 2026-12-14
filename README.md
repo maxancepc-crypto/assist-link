@@ -1,6 +1,6 @@
 # AssistLink
 
-Prototype open-source de téléassistance explicite entre un PC Windows et un téléphone Android. Le dépôt est préparé en privé ; il n’existe pas encore de publication publique ni de release.
+Prototype de téléassistance explicite entre un PC Windows et un téléphone Android. Le dépôt est préparé en privé ; aucune licence n’a encore été choisie et il n’existe pas de publication publique ni de release.
 
 ## Ce que fait le prototype
 
